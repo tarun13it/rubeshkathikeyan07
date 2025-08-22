@@ -26,7 +26,7 @@ export function BatteryStatus({ charge, range }: BatteryStatusProps) {
         <Progress value={charge} className="w-full h-4" />
         <div className="flex items-center justify-center gap-2 text-xl text-muted-foreground font-medium">
           <Gauge className="w-6 h-6" />
-          <span>{range.toFixed(0)} miles remaining</span>
+          <span>{range.toFixed(0)} km remaining</span>
         </div>
       </CardContent>
     </Card>

@@ -12,6 +12,8 @@ interface ChargingStationsProps {
   onSelectStation: (station: ChargingStation) => void;
 }
 
+const USD_TO_INR_RATE = 83;
+
 export function ChargingStations({ stations, onSelectStation }: ChargingStationsProps) {
   return (
     <Card className="h-full flex flex-col">
@@ -51,7 +53,7 @@ export function ChargingStations({ stations, onSelectStation }: ChargingStations
                     <h3 className="font-semibold">{station.name}</h3>
                     <p className="text-sm text-muted-foreground flex items-center gap-1.5">
                       <MapPin className="w-3.5 h-3.5" />
-                      {station.distance} miles away
+                      {station.distance} km away
                     </p>
                   </div>
                   <div className={`flex items-center gap-1.5 text-sm font-medium ${station.availability.available > 0 ? "text-green-400" : "text-red-400"}`}>
@@ -61,7 +63,7 @@ export function ChargingStations({ stations, onSelectStation }: ChargingStations
                 </div>
                 <div className="text-xs text-muted-foreground mt-2 space-y-1">
                     <p className="flex items-center gap-1.5"><Zap className="w-3.5 h-3.5" /> {station.chargerType}</p>
-                    <p className="flex items-center gap-1.5"><DollarSign className="w-3.5 h-3.5" /> ${station.price.toFixed(2)} / kWh</p>
+                    <p className="flex items-center gap-1.5"><DollarSign className="w-3.5 h-3.5" /> ₹{(station.price * USD_TO_INR_RATE).toFixed(2)} / kWh</p>
                     <p className="flex items-center gap-1.5"><Clock className="w-3.5 h-3.5" /> {station.hours}</p>
                 </div>
                 <Button variant="outline" size="sm" className="mt-3 w-full">

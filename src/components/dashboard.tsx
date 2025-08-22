@@ -17,22 +17,22 @@ const INITIAL_TIRE_PRESSURES: TirePressureData[] = [
 ];
 
 const MOCK_STATIONS: ChargingStation[] = [
-  { id: 1, name: "Downtown Supercharge", distance: 2.5, chargerType: "DC Fast", availability: { available: 3, total: 4 }, price: 0.45, hours: "24/7" },
-  { id: 2, name: "Mall Charger Hub", distance: 5.1, chargerType: "AC", availability: { available: 8, total: 10 }, price: 0.30, hours: "6am - 11pm" },
-  { id: 3, name: "Highway Rest Stop EV", distance: 12.8, chargerType: "Tesla Supercharger", availability: { available: 5, total: 8 }, price: 0.50, hours: "24/7" },
-  { id: 4, name: "City Park Charging", distance: 1.2, chargerType: "AC", availability: { available: 1, total: 2 }, price: 0.25, hours: "24/7" },
+  { id: 1, name: "Downtown Supercharge", distance: 4.0, chargerType: "DC Fast", availability: { available: 3, total: 4 }, price: 0.45, hours: "24/7" },
+  { id: 2, name: "Mall Charger Hub", distance: 8.2, chargerType: "AC", availability: { available: 8, total: 10 }, price: 0.30, hours: "6am - 11pm" },
+  { id: 3, name: "Highway Rest Stop EV", distance: 20.6, chargerType: "Tesla Supercharger", availability: { available: 5, total: 8 }, price: 0.50, hours: "24/7" },
+  { id: 4, name: "City Park Charging", distance: 1.9, chargerType: "AC", availability: { available: 1, total: 2 }, price: 0.25, hours: "24/7" },
 ];
 
 export function Dashboard() {
   const [charge, setCharge] = useState(82);
-  const [range, setRange] = useState(210);
+  const [range, setRange] = useState(338);
   const [tirePressures, setTirePressures] = useState<TirePressureData[]>(INITIAL_TIRE_PRESSURES);
   const [selectedStation, setSelectedStation] = useState<ChargingStation | null>(null);
 
   useEffect(() => {
     const batteryDrainInterval = setInterval(() => {
       setCharge(prev => Math.max(0, prev - 1));
-      setRange(prev => Math.max(0, prev - 2.5));
+      setRange(prev => Math.max(0, prev - 4));
     }, 15000); // Drain every 15 seconds
 
     const pressureUpdateInterval = setInterval(() => {
