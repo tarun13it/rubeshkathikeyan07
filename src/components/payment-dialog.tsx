@@ -70,8 +70,13 @@ export function PaymentDialog({ station, isOpen, onOpenChange }: PaymentDialogPr
                     <Button variant="outline" className="h-16 flex items-center justify-center gap-2" onClick={handlePayment}><PaytmIcon className="h-6" /> Paytm</Button>
                     <Button variant="outline" className="h-16 flex items-center justify-center gap-2" onClick={handlePayment}><BHIMIcon className="w-6 h-6" /> BHIM</Button>
                 </div>
+                <div className="relative">
+                    <Separator className="my-2" />
+                    <span className="absolute left-1/2 -top-3 -translate-x-1/2 bg-background px-2 text-xs text-muted-foreground">OR</span>
+                </div>
+                 <Button variant="outline" className="h-16 w-full flex items-center justify-center gap-2" onClick={handlePayment}><CreditCard className="w-6 h-6" /> Pay with Card</Button>
             </div>
-            <DialogFooter className="sm:justify-start">
+            <DialogFooter className="sm:justify-start mt-4">
                 <Button type="button" variant="secondary" onClick={handleClose}>
                     <X className="mr-2 h-4 w-4" /> Cancel
                 </Button>
