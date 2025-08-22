@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -8,12 +9,24 @@ import { ChargingStations } from "./charging-stations";
 import { PaymentDialog } from "./payment-dialog";
 import { VehicleAlerts } from "./vehicle-alerts";
 import { RoadsideAssistanceDialog } from "./roadside-assistance-dialog";
-import { Zap, Wind } from "lucide-react";
+import { Zap, Wind, LogOut } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AirStations } from "./air-stations";
 import { AirPaymentDialog } from "./air-payment-dialog";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { Button } from "./ui/button";
+import { useRouter } from "next/navigation";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
+
 
 const INITIAL_TIRE_PRESSURES: TirePressureData[] = [
   { id: "fl", name: "Front Left", pressure: 35 },
@@ -46,7 +59,11 @@ const getPressureStatus = (pressure: number) => {
     return "normal";
 };
 
-export function Dashboard() {
+interface DashboardProps {
+  userIdentifier: string | null;
+}
+
+export function Dashboard({ userIdentifier }: DashboardProps) {
   const [charge, setCharge] = useState(82);
   const [range, setRange] = useState(338);
   const [tirePressures, setTirePressures] = useState<TirePressureData[]>(INITIAL_TIRE_PRESSURES);
@@ -54,6 +71,7 @@ export function Dashboard() {
   const [selectedAirStation, setSelectedAirStation] = useState<AirStation | null>(null);
   const [isAssistanceOpen, setAssistanceOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<string | undefined>(undefined);
+  const router = useRouter();
 
 
   useEffect(() => {
@@ -88,15 +106,57 @@ export function Dashboard() {
     }
   }, [hasAlerts]);
 
+  const handleLogout = () => {
+    localStorage.removeItem("ev-assistant-user");
+    router.push("/login");
+  };
+  
+  const getGreeting = () => {
+    const hours = new Date().getHours();
+    if (hours < 12) return "Good Morning";
+    if (hours < 18) return "Good Afternoon";
+    return "Good Evening";
+  }
+
+  const getInitials = (name: string) => {
+    return name.split(' ').map(n => n[0]).join('').toUpperCase();
+  }
+
 
   return (
     <div className="min-h-screen bg-background text-foreground p-4 sm:p-6 lg:p-8">
-      <header className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
-          <Zap className="w-8 h-8 text-primary" />
-          EV Assistant
-        </h1>
-        <p className="text-muted-foreground">Your smart driving companion.</p>
+      <header className="mb-8 flex justify-between items-center">
+        <div>
+            <h1 className="text-3xl font-bold tracking-tight">
+             {getGreeting()}, {userIdentifier && userIdentifier.split('@')[0]}!
+            </h1>
+            <p className="text-muted-foreground">Welcome to your smart driving companion.</p>
+        </div>
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="relative h-10 w-10 rounded-full">
+                    <Avatar>
+                        <AvatarImage src={`https://i.pravatar.cc/150?u=${userIdentifier}`} alt={userIdentifier || 'User'} />
+                        <AvatarFallback>{userIdentifier ? getInitials(userIdentifier) : 'U'}</AvatarFallback>
+                    </Avatar>
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="w-56" align="end" forceMount>
+                <DropdownMenuLabel className="font-normal">
+                    <div className="flex flex-col space-y-1">
+                        <p className="text-sm font-medium leading-none">My Account</p>
+                        <p className="text-xs leading-none text-muted-foreground">
+                            {userIdentifier}
+                        </p>
+                    </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={handleLogout}>
+                    <LogOut className="mr-2 h-4 w-4" />
+                    <span>Log out</span>
+                </DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
       </header>
 
       <div className="space-y-6">
