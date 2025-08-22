@@ -4,7 +4,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { TirePressureData } from "@/lib/types";
 import { AlertTriangle, BatteryWarning } from "lucide-react";
 
-const LOW_CHARGE_THRESHOLD = 20;
+const LOW_CHARGE_THRESHOLD = 16;
 const RECOMMENDED_PRESSURE = { min: 32, max: 38 };
 
 function getPressureStatus(pressure: number): "normal" | "low" | "high" | "critical" {

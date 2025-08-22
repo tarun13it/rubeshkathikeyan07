@@ -8,6 +8,7 @@ import { ChargingStations } from "./charging-stations";
 import { PaymentDialog } from "./payment-dialog";
 import { VehicleAlerts } from "./vehicle-alerts";
 import { Zap } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const INITIAL_TIRE_PRESSURES: TirePressureData[] = [
   { id: "fl", name: "Front Left", pressure: 35 },
@@ -22,6 +23,8 @@ const MOCK_STATIONS: ChargingStation[] = [
   { id: 3, name: "Highway Rest Stop EV", distance: 20.6, chargerType: "Tesla Supercharger", availability: { available: 5, total: 8 }, price: 0.50, hours: "24/7" },
   { id: 4, name: "City Park Charging", distance: 1.9, chargerType: "AC", availability: { available: 1, total: 2 }, price: 0.25, hours: "24/7" },
 ];
+
+const LOW_CHARGE_THRESHOLD = 16;
 
 export function Dashboard() {
   const [charge, setCharge] = useState(82);
@@ -48,6 +51,8 @@ export function Dashboard() {
     };
   }, []);
 
+  const isLowCharge = charge < LOW_CHARGE_THRESHOLD;
+
   return (
     <div className="min-h-screen bg-background text-foreground p-4 sm:p-6 lg:p-8">
       <header className="mb-8">
@@ -70,7 +75,9 @@ export function Dashboard() {
                    <TirePressure pressures={tirePressures} />
               </div>
           </div>
-          <div className="lg:col-span-1 xl:col-span-1">
+          <div className={cn("lg:col-span-1 xl:col-span-1 rounded-lg", {
+              "animate-pulse ring-2 ring-offset-2 ring-offset-background ring-destructive": isLowCharge
+          })}>
             <ChargingStations stations={MOCK_STATIONS} onSelectStation={setSelectedStation} />
           </div>
         </div>
