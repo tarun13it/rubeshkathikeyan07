@@ -7,6 +7,7 @@ import { TirePressure } from "./tire-pressure";
 import { ChargingStations } from "./charging-stations";
 import { PaymentDialog } from "./payment-dialog";
 import { VehicleAlerts } from "./vehicle-alerts";
+import { RoadsideAssistanceDialog } from "./roadside-assistance-dialog";
 import { Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -25,12 +26,21 @@ const MOCK_STATIONS: ChargingStation[] = [
 ];
 
 const LOW_CHARGE_THRESHOLD = 16;
+const RECOMMENDED_PRESSURE = { min: 32, max: 38 };
+
+const getPressureStatus = (pressure: number) => {
+    if (pressure < RECOMMENDED_PRESSURE.min - 5 || pressure > RECOMMENDED_PRESSURE.max + 5) return "critical";
+    if (pressure < RECOMMENDED_PRESSURE.min) return "low";
+    if (pressure > RECOMMENDED_PRESSURE.max) return "high";
+    return "normal";
+};
 
 export function Dashboard() {
   const [charge, setCharge] = useState(82);
   const [range, setRange] = useState(338);
   const [tirePressures, setTirePressures] = useState<TirePressureData[]>(INITIAL_TIRE_PRESSURES);
   const [selectedStation, setSelectedStation] = useState<ChargingStation | null>(null);
+  const [isAssistanceOpen, setAssistanceOpen] = useState(false);
 
   useEffect(() => {
     const batteryDrainInterval = setInterval(() => {
@@ -52,6 +62,18 @@ export function Dashboard() {
   }, []);
 
   const isLowCharge = charge < LOW_CHARGE_THRESHOLD;
+  const abnormalTires = tirePressures.filter(p => getPressureStatus(p.pressure) !== 'normal');
+  const hasAlerts = isLowCharge || abnormalTires.length > 0;
+
+  useEffect(() => {
+    if (hasAlerts) {
+      const timer = setTimeout(() => setAssistanceOpen(true), 1000); // Open dialog after a short delay
+      return () => clearTimeout(timer);
+    } else {
+        setAssistanceOpen(false);
+    }
+  }, [hasAlerts]);
+
 
   return (
     <div className="min-h-screen bg-background text-foreground p-4 sm:p-6 lg:p-8">
@@ -87,6 +109,10 @@ export function Dashboard() {
         station={selectedStation}
         isOpen={!!selectedStation}
         onOpenChange={() => setSelectedStation(null)}
+      />
+      <RoadsideAssistanceDialog 
+        isOpen={isAssistanceOpen}
+        onOpenChange={setAssistanceOpen}
       />
     </div>
   );
