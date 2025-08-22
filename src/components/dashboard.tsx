@@ -23,7 +23,7 @@ const MOCK_STATIONS: ChargingStation[] = [
   { id: 2, name: "Mall Charger Hub", distance: 8.2, chargerType: "AC", connectorTypes: ["Type 2"], availability: { available: 8, total: 10 }, price: 0.30, hours: "6am - 11pm" },
   { id: 3, name: "Highway Rest Stop EV", distance: 20.6, chargerType: "Tesla Supercharger", connectorTypes: ["NACS"], availability: { available: 5, total: 8 }, price: 0.50, hours: "24/7" },
   { id: 4, name: "City Park Charging", distance: 1.9, chargerType: "AC", connectorTypes: ["Type 2", "J1772"], availability: { available: 1, total: 2 }, price: 0.25, hours: "24/7" },
-];
+].sort((a, b) => a.distance - b.distance);
 
 const LOW_CHARGE_THRESHOLD = 16;
 const RECOMMENDED_PRESSURE = { min: 32, max: 38 };
