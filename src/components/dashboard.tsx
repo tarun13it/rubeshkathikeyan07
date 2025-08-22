@@ -1,15 +1,18 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import type { ChargingStation, TirePressureData } from "@/lib/types";
+import type { ChargingStation, TirePressureData, AirStation } from "@/lib/types";
 import { BatteryStatus } from "./battery-status";
 import { TirePressure } from "./tire-pressure";
 import { ChargingStations } from "./charging-stations";
 import { PaymentDialog } from "./payment-dialog";
 import { VehicleAlerts } from "./vehicle-alerts";
 import { RoadsideAssistanceDialog } from "./roadside-assistance-dialog";
-import { Zap } from "lucide-react";
+import { Zap, Wind } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { AirStations } from "./air-stations";
+import { AirPaymentDialog } from "./air-payment-dialog";
 
 const INITIAL_TIRE_PRESSURES: TirePressureData[] = [
   { id: "fl", name: "Front Left", pressure: 35 },
@@ -24,6 +27,13 @@ const MOCK_STATIONS: ChargingStation[] = [
   { id: 3, name: "Highway Rest Stop EV", distance: 20.6, rating: 4.5, chargerType: "Tesla Supercharger", connectorTypes: ["NACS"], availability: { available: 5, total: 8 }, price: 0.50, hours: "24/7" },
   { id: 4, name: "City Park Charging", distance: 1.9, rating: 3.9, chargerType: "AC", connectorTypes: ["Type 2", "J1772"], availability: { available: 1, total: 2 }, price: 0.25, hours: "24/7" },
 ];
+
+const MOCK_AIR_STATIONS: AirStation[] = [
+    { id: 1, name: "Express Air Fill", distance: 2.5, rating: 4.5, hours: "24/7", price: 0.10 },
+    { id: 2, name: "Service Station Air", distance: 5.1, rating: 4.0, hours: "7am - 10pm", price: 0.12 },
+    { id: 3, name: "Highway Tire Stop", distance: 15.0, rating: 4.7, hours: "24/7", price: 0.08 },
+];
+
 
 const LOW_CHARGE_THRESHOLD = 16;
 const RECOMMENDED_PRESSURE = { min: 32, max: 38 };
@@ -40,6 +50,7 @@ export function Dashboard() {
   const [range, setRange] = useState(338);
   const [tirePressures, setTirePressures] = useState<TirePressureData[]>(INITIAL_TIRE_PRESSURES);
   const [selectedStation, setSelectedStation] = useState<ChargingStation | null>(null);
+  const [selectedAirStation, setSelectedAirStation] = useState<AirStation | null>(null);
   const [isAssistanceOpen, setAssistanceOpen] = useState(false);
 
   useEffect(() => {
@@ -100,7 +111,18 @@ export function Dashboard() {
           <div className={cn("lg:col-span-1 xl:col-span-1 rounded-lg", {
               "animate-pulse ring-2 ring-offset-2 ring-offset-background ring-destructive": isLowCharge
           })}>
-            <ChargingStations stations={MOCK_STATIONS} onSelectStation={setSelectedStation} />
+            <Tabs defaultValue="charging" className="w-full h-full flex flex-col">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="charging"><Zap className="mr-2"/> Charging</TabsTrigger>
+                <TabsTrigger value="air"><Wind className="mr-2"/> Air</TabsTrigger>
+              </TabsList>
+              <TabsContent value="charging" className="flex-grow">
+                <ChargingStations stations={MOCK_STATIONS} onSelectStation={setSelectedStation} />
+              </TabsContent>
+              <TabsContent value="air" className="flex-grow">
+                <AirStations stations={MOCK_AIR_STATIONS} onSelectStation={setSelectedAirStation} />
+              </TabsContent>
+            </Tabs>
           </div>
         </div>
       </div>
@@ -109,6 +131,11 @@ export function Dashboard() {
         station={selectedStation}
         isOpen={!!selectedStation}
         onOpenChange={() => setSelectedStation(null)}
+      />
+       <AirPaymentDialog
+        station={selectedAirStation}
+        isOpen={!!selectedAirStation}
+        onOpenChange={() => setSelectedAirStation(null)}
       />
       <RoadsideAssistanceDialog 
         isOpen={isAssistanceOpen}

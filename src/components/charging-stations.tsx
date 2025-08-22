@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import type { ChargingStation } from "@/lib/types";
-import { Map, MapPin, Zap, Clock, DollarSign, Navigation, Plug, Star } from "lucide-react";
+import { MapPin, Zap, Clock, DollarSign, Navigation, Plug, Star } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
@@ -42,8 +42,7 @@ export function ChargingStations({ stations, onSelectStation }: ChargingStations
         <div className="flex justify-between items-start">
             <div>
                 <CardTitle className="flex items-center gap-2">
-                    <Map className="w-6 h-6" />
-                    Charging Stations
+                    Nearby Stations
                 </CardTitle>
                 <CardDescription>Find and navigate to the nearest charger.</CardDescription>
             </div>

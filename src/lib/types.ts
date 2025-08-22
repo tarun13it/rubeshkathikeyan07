@@ -18,3 +18,12 @@ export interface ChargingStation {
   hours: string;
   rating: number;
 }
+
+export interface AirStation {
+    id: number;
+    name: string;
+    distance: number;
+    rating: number;
+    hours: string;
+    price: number; // Price per use
+}
