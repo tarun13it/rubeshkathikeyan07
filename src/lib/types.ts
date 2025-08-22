@@ -16,4 +16,5 @@ export interface ChargingStation {
   };
   price: number;
   hours: string;
+  rating: number;
 }

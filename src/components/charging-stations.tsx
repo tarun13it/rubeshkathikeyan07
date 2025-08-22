@@ -1,29 +1,63 @@
 "use client";
 
+import { useState, useMemo } from "react";
 import Image from "next/image";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import type { ChargingStation } from "@/lib/types";
-import { Map, MapPin, Zap, Clock, DollarSign, Navigation, Plug } from "lucide-react";
+import { Map, MapPin, Zap, Clock, DollarSign, Navigation, Plug, Star } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface ChargingStationsProps {
   stations: ChargingStation[];
   onSelectStation: (station: ChargingStation) => void;
 }
 
+type SortOption = "distance" | "rating" | "availability";
+
 const USD_TO_INR_RATE = 83;
 
 export function ChargingStations({ stations, onSelectStation }: ChargingStationsProps) {
+  const [sortBy, setSortBy] = useState<SortOption>("distance");
+
+  const sortedStations = useMemo(() => {
+    return [...stations].sort((a, b) => {
+      switch (sortBy) {
+        case "rating":
+          return b.rating - a.rating;
+        case "availability":
+          return b.availability.available - a.availability.available;
+        case "distance":
+        default:
+          return a.distance - b.distance;
+      }
+    });
+  }, [stations, sortBy]);
+
   return (
     <Card className="h-full flex flex-col">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Map className="w-6 h-6" />
-          Charging Stations
-        </CardTitle>
-        <CardDescription>Find and navigate to the nearest charger.</CardDescription>
+        <div className="flex justify-between items-start">
+            <div>
+                <CardTitle className="flex items-center gap-2">
+                    <Map className="w-6 h-6" />
+                    Charging Stations
+                </CardTitle>
+                <CardDescription>Find and navigate to the nearest charger.</CardDescription>
+            </div>
+            <Select value={sortBy} onValueChange={(value) => setSortBy(value as SortOption)}>
+                <SelectTrigger className="w-[120px]">
+                    <SelectValue placeholder="Sort by" />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="distance">Distance</SelectItem>
+                    <SelectItem value="rating">Rating</SelectItem>
+                    <SelectItem value="availability">Available</SelectItem>
+                </SelectContent>
+            </Select>
+        </div>
       </CardHeader>
       <CardContent className="flex-grow flex flex-col gap-4 p-0">
         <div className="px-6">
@@ -42,7 +76,7 @@ export function ChargingStations({ stations, onSelectStation }: ChargingStations
 
         <ScrollArea className="flex-grow h-96">
             <div className="px-6 space-y-4">
-          {stations.map((station) => (
+          {sortedStations.map((station) => (
             <Card
               key={station.id}
               className="hover:bg-accent/50 transition-colors cursor-pointer"
@@ -57,9 +91,15 @@ export function ChargingStations({ stations, onSelectStation }: ChargingStations
                       {station.distance} km away
                     </p>
                   </div>
-                  <div className={`flex items-center gap-1.5 text-sm font-medium ${station.availability.available > 0 ? "text-green-400" : "text-red-400"}`}>
-                    <Zap className="w-4 h-4" />
-                    <span>{station.availability.available}/{station.availability.total}</span>
+                  <div className="flex items-center gap-2">
+                    <div className={`flex items-center gap-1.5 text-sm font-medium ${station.availability.available > 0 ? "text-green-400" : "text-red-400"}`}>
+                        <Zap className="w-4 h-4" />
+                        <span>{station.availability.available}/{station.availability.total}</span>
+                    </div>
+                    <div className="flex items-center gap-1 text-sm font-medium text-amber-400">
+                        <Star className="w-4 h-4 fill-current" />
+                        <span>{station.rating.toFixed(1)}</span>
+                    </div>
                   </div>
                 </div>
                 <div className="text-xs text-muted-foreground mt-2 space-y-1">

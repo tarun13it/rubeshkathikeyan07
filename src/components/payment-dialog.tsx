@@ -7,7 +7,7 @@ import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import type { ChargingStation } from "@/lib/types";
 import { BHIMIcon, GooglePayIcon, PaytmIcon, PhonePeIcon } from "./icons";
-import { CheckCircle, CreditCard, Navigation, X, Zap, Plug } from "lucide-react";
+import { CheckCircle, CreditCard, Navigation, X, Zap, Plug, Star } from "lucide-react";
 import { Badge } from "./ui/badge";
 
 interface PaymentDialogProps {
@@ -58,7 +58,13 @@ export function PaymentDialog({ station, isOpen, onOpenChange }: PaymentDialogPr
                 <DialogDescription>Confirm station details and start payment to unlock the charger.</DialogDescription>
             </DialogHeader>
             <div className="space-y-2 text-sm">
-                <p><strong>Price:</strong> ₹{priceInInr.toFixed(2)} / kWh</p>
+                <div className="flex justify-between">
+                    <p><strong>Price:</strong> ₹{priceInInr.toFixed(2)} / kWh</p>
+                    <div className="flex items-center gap-1 text-amber-400">
+                        <Star className="w-4 h-4 fill-current" />
+                        <strong>{station.rating.toFixed(1)}</strong>
+                    </div>
+                </div>
                 <p className="flex items-center gap-1.5"><strong>Charger:</strong> <Zap className="w-3.5 h-3.5" /> {station.chargerType}</p>
                 <div className="flex items-start gap-1.5">
                     <strong>Connectors:</strong>
