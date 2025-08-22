@@ -6,7 +6,7 @@ import { BatteryStatus } from "./battery-status";
 import { TirePressure } from "./tire-pressure";
 import { ChargingStations } from "./charging-stations";
 import { PaymentDialog } from "./payment-dialog";
-import { Card, CardHeader, CardTitle, CardContent } from "./ui/card";
+import { VehicleAlerts } from "./vehicle-alerts";
 import { Zap } from "lucide-react";
 
 const INITIAL_TIRE_PRESSURES: TirePressureData[] = [
@@ -57,19 +57,25 @@ export function Dashboard() {
         </h1>
         <p className="text-muted-foreground">Your smart driving companion.</p>
       </header>
-      <div className="grid grid-cols-1 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        <div className="lg:col-span-2 xl:col-span-3 grid grid-cols-1 xl:grid-cols-3 gap-6">
-            <div className="xl:col-span-1">
-                <BatteryStatus charge={charge} range={range} />
-            </div>
-            <div className="xl:col-span-2">
-                 <TirePressure pressures={tirePressures} />
-            </div>
-        </div>
-        <div className="lg:col-span-1 xl:col-span-1">
-          <ChargingStations stations={MOCK_STATIONS} onSelectStation={setSelectedStation} />
+
+      <div className="space-y-6">
+        <VehicleAlerts charge={charge} pressures={tirePressures} />
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div className="lg:col-span-2 xl:col-span-3 grid grid-cols-1 xl:grid-cols-3 gap-6">
+              <div className="xl:col-span-1">
+                  <BatteryStatus charge={charge} range={range} />
+              </div>
+              <div className="xl:col-span-2">
+                   <TirePressure pressures={tirePressures} />
+              </div>
+          </div>
+          <div className="lg:col-span-1 xl:col-span-1">
+            <ChargingStations stations={MOCK_STATIONS} onSelectStation={setSelectedStation} />
+          </div>
         </div>
       </div>
+
       <PaymentDialog
         station={selectedStation}
         isOpen={!!selectedStation}
