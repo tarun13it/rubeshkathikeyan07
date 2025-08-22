@@ -29,7 +29,7 @@ export function ChargingStations({ stations, onSelectStation }: ChargingStations
         <div className="px-6">
           <div className="aspect-video w-full bg-muted rounded-lg overflow-hidden relative">
             <Image
-              src="https://placehold.co/800x600.png"
+              src="https://api.mapbox.com/styles/v1/mapbox/dark-v10/static/-74.0060,40.7128,12/800x600?access_token=pk.eyJ1IjoiZmVybmJhbWFpIiwiYSI6ImNsam53Z3Q4ODBlb2czbXFzODM3Y2E2N3kifQ.DRp0_k-kS152i__s91i1cQ"
               alt="Map of nearby charging stations"
               layout="fill"
               objectFit="cover"
