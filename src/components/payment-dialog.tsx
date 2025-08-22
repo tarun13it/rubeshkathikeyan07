@@ -15,9 +15,12 @@ interface PaymentDialogProps {
   onOpenChange: (isOpen: boolean) => void;
 }
 
+const USD_TO_INR_RATE = 83;
+
 export function PaymentDialog({ station, isOpen, onOpenChange }: PaymentDialogProps) {
   const { toast } = useToast();
   const [paymentStep, setPaymentStep] = useState<'selection' | 'confirmation'>('selection');
+  const [currency, setCurrency] = useState<'USD' | 'INR'>('USD');
 
   const handlePayment = () => {
     // Simulate payment processing
@@ -30,6 +33,7 @@ export function PaymentDialog({ station, isOpen, onOpenChange }: PaymentDialogPr
     onOpenChange(false);
     setTimeout(() => {
         setPaymentStep('selection');
+        setCurrency('USD');
     }, 300); // Reset after dialog close animation
   };
 
@@ -42,9 +46,11 @@ export function PaymentDialog({ station, isOpen, onOpenChange }: PaymentDialogPr
   }
 
   if (!station) return null;
+  
+  const priceInInr = station.price * USD_TO_INR_RATE;
 
   return (
-    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+    <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className="sm:max-w-md">
         {paymentStep === 'selection' ? (
         <>
@@ -53,7 +59,12 @@ export function PaymentDialog({ station, isOpen, onOpenChange }: PaymentDialogPr
                 <DialogDescription>Confirm station details and start payment to unlock the charger.</DialogDescription>
             </DialogHeader>
             <div className="space-y-2 text-sm">
-                <p><strong>Price:</strong> ${station.price.toFixed(2)} / kWh</p>
+                <div className="flex items-center justify-between">
+                  <p><strong>Price:</strong> {currency === 'USD' ? `$${station.price.toFixed(2)}` : `₹${priceInInr.toFixed(2)}`} / kWh</p>
+                  <Button variant="outline" size="sm" onClick={() => setCurrency(c => c === 'USD' ? 'INR' : 'USD')}>
+                    {currency === 'USD' ? 'Show in INR' : 'Show in USD'}
+                  </Button>
+                </div>
                 <p><strong>Charger:</strong> {station.chargerType}</p>
                 <p><strong>Availability:</strong> {station.availability.available} of {station.availability.total} chargers</p>
             </div>
