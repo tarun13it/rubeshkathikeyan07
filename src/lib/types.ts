@@ -9,6 +9,7 @@ export interface ChargingStation {
   name: string;
   distance: number;
   chargerType: 'AC' | 'DC Fast' | 'Tesla Supercharger';
+  connectorTypes: string[];
   availability: {
     available: number;
     total: number;

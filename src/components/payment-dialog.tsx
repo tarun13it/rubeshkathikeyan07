@@ -7,7 +7,8 @@ import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import type { ChargingStation } from "@/lib/types";
 import { BHIMIcon, GooglePayIcon, PaytmIcon, PhonePeIcon } from "./icons";
-import { CheckCircle, CreditCard, Navigation, X } from "lucide-react";
+import { CheckCircle, CreditCard, Navigation, X, Zap, Plug } from "lucide-react";
+import { Badge } from "./ui/badge";
 
 interface PaymentDialogProps {
   station: ChargingStation | null;
@@ -58,7 +59,13 @@ export function PaymentDialog({ station, isOpen, onOpenChange }: PaymentDialogPr
             </DialogHeader>
             <div className="space-y-2 text-sm">
                 <p><strong>Price:</strong> ₹{priceInInr.toFixed(2)} / kWh</p>
-                <p><strong>Charger:</strong> {station.chargerType}</p>
+                <p className="flex items-center gap-1.5"><strong>Charger:</strong> <Zap className="w-3.5 h-3.5" /> {station.chargerType}</p>
+                <div className="flex items-start gap-1.5">
+                    <strong>Connectors:</strong>
+                    <div className="flex flex-wrap gap-1">
+                        {station.connectorTypes.map(type => <Badge key={type} variant="secondary">{type}</Badge>)}
+                    </div>
+                </div>
                 <p><strong>Availability:</strong> {station.availability.available} of {station.availability.total} chargers</p>
             </div>
             <Separator />

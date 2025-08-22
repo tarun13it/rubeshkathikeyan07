@@ -5,7 +5,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import type { ChargingStation } from "@/lib/types";
-import { Map, MapPin, Zap, Clock, DollarSign, Navigation } from "lucide-react";
+import { Map, MapPin, Zap, Clock, DollarSign, Navigation, Plug } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 
 interface ChargingStationsProps {
   stations: ChargingStation[];
@@ -63,6 +64,11 @@ export function ChargingStations({ stations, onSelectStation }: ChargingStations
                 </div>
                 <div className="text-xs text-muted-foreground mt-2 space-y-1">
                     <p className="flex items-center gap-1.5"><Zap className="w-3.5 h-3.5" /> {station.chargerType}</p>
+                    <div className="flex items-center gap-1.5"><Plug className="w-3.5 h-3.5" /> 
+                        <div className="flex flex-wrap gap-1">
+                            {station.connectorTypes.map(type => <Badge key={type} variant="secondary">{type}</Badge>)}
+                        </div>
+                    </div>
                     <p className="flex items-center gap-1.5"><DollarSign className="w-3.5 h-3.5" /> ₹{(station.price * USD_TO_INR_RATE).toFixed(2)} / kWh</p>
                     <p className="flex items-center gap-1.5"><Clock className="w-3.5 h-3.5" /> {station.hours}</p>
                 </div>
