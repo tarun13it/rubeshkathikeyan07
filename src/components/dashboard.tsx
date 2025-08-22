@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AirStations } from "./air-stations";
 import { AirPaymentDialog } from "./air-payment-dialog";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 
 const INITIAL_TIRE_PRESSURES: TirePressureData[] = [
   { id: "fl", name: "Front Left", pressure: 35 },
@@ -52,6 +53,8 @@ export function Dashboard() {
   const [selectedStation, setSelectedStation] = useState<ChargingStation | null>(null);
   const [selectedAirStation, setSelectedAirStation] = useState<AirStation | null>(null);
   const [isAssistanceOpen, setAssistanceOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<string | undefined>(undefined);
+
 
   useEffect(() => {
     const batteryDrainInterval = setInterval(() => {
@@ -111,15 +114,25 @@ export function Dashboard() {
           <div className={cn("lg:col-span-1 xl:col-span-1 rounded-lg", {
               "animate-pulse ring-2 ring-offset-2 ring-offset-background ring-destructive": isLowCharge
           })}>
-            <Tabs defaultValue="charging" className="w-full h-full flex flex-col">
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full h-full flex flex-col">
               <TabsList className="grid w-full grid-cols-2">
                 <TabsTrigger value="charging"><Zap className="mr-2"/> Charging</TabsTrigger>
                 <TabsTrigger value="air"><Wind className="mr-2"/> Air</TabsTrigger>
               </TabsList>
-              <TabsContent value="charging" className="flex-grow">
+              {!activeTab && (
+                 <Card className="h-full flex flex-col mt-2">
+                    <CardContent className="flex-grow flex items-center justify-center">
+                        <div className="text-center text-muted-foreground">
+                            <p>Please select a service above.</p>
+                            <p className="text-sm">Do you need to charge your vehicle or fill your tires?</p>
+                        </div>
+                    </CardContent>
+                </Card>
+              )}
+              <TabsContent value="charging" className="flex-grow mt-2">
                 <ChargingStations stations={MOCK_STATIONS} onSelectStation={setSelectedStation} />
               </TabsContent>
-              <TabsContent value="air" className="flex-grow">
+              <TabsContent value="air" className="flex-grow mt-2">
                 <AirStations stations={MOCK_AIR_STATIONS} onSelectStation={setSelectedAirStation} />
               </TabsContent>
             </Tabs>
