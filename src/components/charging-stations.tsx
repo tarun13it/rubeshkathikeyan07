@@ -1,0 +1,79 @@
+"use client";
+
+import Image from "next/image";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Button } from "@/components/ui/button";
+import type { ChargingStation } from "@/lib/types";
+import { Map, MapPin, Zap, Clock, DollarSign, Navigation } from "lucide-react";
+
+interface ChargingStationsProps {
+  stations: ChargingStation[];
+  onSelectStation: (station: ChargingStation) => void;
+}
+
+export function ChargingStations({ stations, onSelectStation }: ChargingStationsProps) {
+  return (
+    <Card className="h-full flex flex-col">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <Map className="w-6 h-6" />
+          Charging Stations
+        </CardTitle>
+        <CardDescription>Find and navigate to the nearest charger.</CardDescription>
+      </CardHeader>
+      <CardContent className="flex-grow flex flex-col gap-4 p-0">
+        <div className="px-6">
+          <div className="aspect-video w-full bg-muted rounded-lg overflow-hidden relative">
+            <Image
+              src="https://placehold.co/800x600.png"
+              alt="Map of nearby charging stations"
+              layout="fill"
+              objectFit="cover"
+              data-ai-hint="map city"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+            <p className="absolute bottom-2 left-3 text-white font-semibold">Map View</p>
+          </div>
+        </div>
+
+        <ScrollArea className="flex-grow h-96">
+            <div className="px-6 space-y-4">
+          {stations.map((station) => (
+            <Card
+              key={station.id}
+              className="hover:bg-accent/50 transition-colors cursor-pointer"
+              onClick={() => onSelectStation(station)}
+            >
+              <CardContent className="p-4">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <h3 className="font-semibold">{station.name}</h3>
+                    <p className="text-sm text-muted-foreground flex items-center gap-1.5">
+                      <MapPin className="w-3.5 h-3.5" />
+                      {station.distance} miles away
+                    </p>
+                  </div>
+                  <div className={`flex items-center gap-1.5 text-sm font-medium ${station.availability.available > 0 ? "text-green-400" : "text-red-400"}`}>
+                    <Zap className="w-4 h-4" />
+                    <span>{station.availability.available}/{station.availability.total}</span>
+                  </div>
+                </div>
+                <div className="text-xs text-muted-foreground mt-2 space-y-1">
+                    <p className="flex items-center gap-1.5"><Zap className="w-3.5 h-3.5" /> {station.chargerType}</p>
+                    <p className="flex items-center gap-1.5"><DollarSign className="w-3.5 h-3.5" /> ${station.price.toFixed(2)} / kWh</p>
+                    <p className="flex items-center gap-1.5"><Clock className="w-3.5 h-3.5" /> {station.hours}</p>
+                </div>
+                <Button variant="outline" size="sm" className="mt-3 w-full">
+                    <Navigation className="mr-2 h-4 w-4" />
+                    Select & Navigate
+                </Button>
+              </CardContent>
+            </Card>
+          ))}
+          </div>
+        </ScrollArea>
+      </CardContent>
+    </Card>
+  );
+}

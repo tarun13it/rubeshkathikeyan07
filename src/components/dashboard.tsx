@@ -1,0 +1,80 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import type { ChargingStation, TirePressureData } from "@/lib/types";
+import { BatteryStatus } from "./battery-status";
+import { TirePressure } from "./tire-pressure";
+import { ChargingStations } from "./charging-stations";
+import { PaymentDialog } from "./payment-dialog";
+import { Card, CardHeader, CardTitle, CardContent } from "./ui/card";
+import { Zap } from "lucide-react";
+
+const INITIAL_TIRE_PRESSURES: TirePressureData[] = [
+  { id: "fl", name: "Front Left", pressure: 35 },
+  { id: "fr", name: "Front Right", pressure: 35 },
+  { id: "rl", name: "Rear Left", pressure: 36 },
+  { id: "rr", name: "Rear Right", pressure: 36 },
+];
+
+const MOCK_STATIONS: ChargingStation[] = [
+  { id: 1, name: "Downtown Supercharge", distance: 2.5, chargerType: "DC Fast", availability: { available: 3, total: 4 }, price: 0.45, hours: "24/7" },
+  { id: 2, name: "Mall Charger Hub", distance: 5.1, chargerType: "AC", availability: { available: 8, total: 10 }, price: 0.30, hours: "6am - 11pm" },
+  { id: 3, name: "Highway Rest Stop EV", distance: 12.8, chargerType: "Tesla Supercharger", availability: { available: 5, total: 8 }, price: 0.50, hours: "24/7" },
+  { id: 4, name: "City Park Charging", distance: 1.2, chargerType: "AC", availability: { available: 1, total: 2 }, price: 0.25, hours: "24/7" },
+];
+
+export function Dashboard() {
+  const [charge, setCharge] = useState(82);
+  const [range, setRange] = useState(210);
+  const [tirePressures, setTirePressures] = useState<TirePressureData[]>(INITIAL_TIRE_PRESSURES);
+  const [selectedStation, setSelectedStation] = useState<ChargingStation | null>(null);
+
+  useEffect(() => {
+    const batteryDrainInterval = setInterval(() => {
+      setCharge(prev => Math.max(0, prev - 1));
+      setRange(prev => Math.max(0, prev - 2.5));
+    }, 15000); // Drain every 15 seconds
+
+    const pressureUpdateInterval = setInterval(() => {
+        setTirePressures(prev => prev.map(tire => ({
+            ...tire,
+            pressure: parseFloat((tire.pressure + (Math.random() - 0.5) * 0.1).toFixed(1))
+        })));
+    }, 20000); // Update every 20 seconds
+
+    return () => {
+      clearInterval(batteryDrainInterval);
+      clearInterval(pressureUpdateInterval);
+    };
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-background text-foreground p-4 sm:p-6 lg:p-8">
+      <header className="mb-8">
+        <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
+          <Zap className="w-8 h-8 text-primary" />
+          EV Assistant
+        </h1>
+        <p className="text-muted-foreground">Your smart driving companion.</p>
+      </header>
+      <div className="grid grid-cols-1 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div className="lg:col-span-2 xl:col-span-3 grid grid-cols-1 xl:grid-cols-3 gap-6">
+            <div className="xl:col-span-1">
+                <BatteryStatus charge={charge} range={range} />
+            </div>
+            <div className="xl:col-span-2">
+                 <TirePressure pressures={tirePressures} />
+            </div>
+        </div>
+        <div className="lg:col-span-1 xl:col-span-1">
+          <ChargingStations stations={MOCK_STATIONS} onSelectStation={setSelectedStation} />
+        </div>
+      </div>
+      <PaymentDialog
+        station={selectedStation}
+        isOpen={!!selectedStation}
+        onOpenChange={() => setSelectedStation(null)}
+      />
+    </div>
+  );
+}
